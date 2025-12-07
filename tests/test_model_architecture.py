@@ -95,6 +95,52 @@ class TestTransferLearning:
         output = model(x)
         assert output.shape == (2, 2)
 
+    def test_create_vit_model(self):
+        """Test Vision Transformer model."""
+        from model import create_transfer_model
+
+        model = create_transfer_model('vit_b_16', num_classes=2)
+
+        assert model is not None
+        x = torch.randn(2, 3, 224, 224)
+        output = model(x)
+        assert output.shape == (2, 2)
+
+    def test_create_swin_model(self):
+        """Test Swin Transformer model."""
+        from model import create_transfer_model
+
+        model = create_transfer_model('swin_t', num_classes=2)
+
+        assert model is not None
+        x = torch.randn(2, 3, 224, 224)
+        output = model(x)
+        assert output.shape == (2, 2)
+
+    def test_create_convnext_model(self):
+        """Test ConvNeXt model."""
+        from model import create_transfer_model
+
+        model = create_transfer_model('convnext_tiny', num_classes=2)
+
+        assert model is not None
+        x = torch.randn(2, 3, 224, 224)
+        output = model(x)
+        assert output.shape == (2, 2)
+
+    def test_get_available_models(self):
+        """Test getting available models list."""
+        from model import get_available_models
+
+        models = get_available_models()
+
+        assert 'cnn' in models
+        assert 'vit' in models
+        assert 'swin' in models
+        assert len(models['cnn']) > 5
+        assert 'resnet18' in models['cnn']
+        assert 'vit_b_16' in models['vit']
+
     def test_freeze_backbone(self):
         """Test freezing backbone layers."""
         from model import create_transfer_model, freeze_backbone

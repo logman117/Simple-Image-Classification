@@ -1,6 +1,6 @@
 """
 Model Architecture Module for Cats vs Dogs Image Classification
-Implements custom CNN and transfer learning models
+Implements custom CNN, transfer learning models, and Vision Transformers
 """
 
 import torch
@@ -9,6 +9,13 @@ import torch.nn.functional as F
 from torchvision import models
 from pathlib import Path
 from typing import Optional, Union, Tuple
+
+# Check for timm (for more models)
+try:
+    import timm
+    TIMM_AVAILABLE = True
+except ImportError:
+    TIMM_AVAILABLE = False
 
 
 class ConvBlock(nn.Module):
@@ -98,7 +105,12 @@ def create_transfer_model(
     Create a transfer learning model.
 
     Args:
-        model_name: Name of the backbone model ('resnet18', 'resnet50', 'efficientnet_b0')
+        model_name: Name of the backbone model. Supports:
+            - CNNs: 'resnet18', 'resnet50', 'efficientnet_b0', 'efficientnet_b1',
+                    'mobilenet_v3_small', 'mobilenet_v3_large', 'convnext_tiny',
+                    'convnext_small', 'densenet121', 'regnet_y_400mf'
+            - Vision Transformers: 'vit_b_16', 'vit_b_32', 'vit_l_16', 'swin_t', 'swin_s'
+            - timm models (if installed): 'timm_vit_tiny', 'timm_deit_small', etc.
         num_classes: Number of output classes
         pretrained: Whether to use pretrained weights
 
@@ -107,12 +119,17 @@ def create_transfer_model(
     """
     weights = 'DEFAULT' if pretrained else None
 
+    # ==================== CNN Models ====================
     if model_name == 'resnet18':
         model = models.resnet18(weights=weights)
         model.fc = nn.Linear(model.fc.in_features, num_classes)
 
     elif model_name == 'resnet50':
         model = models.resnet50(weights=weights)
+        model.fc = nn.Linear(model.fc.in_features, num_classes)
+
+    elif model_name == 'resnet101':
+        model = models.resnet101(weights=weights)
         model.fc = nn.Linear(model.fc.in_features, num_classes)
 
     elif model_name == 'efficientnet_b0':
@@ -123,14 +140,149 @@ def create_transfer_model(
         model = models.efficientnet_b1(weights=weights)
         model.classifier[1] = nn.Linear(model.classifier[1].in_features, num_classes)
 
+    elif model_name == 'efficientnet_b2':
+        model = models.efficientnet_b2(weights=weights)
+        model.classifier[1] = nn.Linear(model.classifier[1].in_features, num_classes)
+
+    elif model_name == 'efficientnet_v2_s':
+        model = models.efficientnet_v2_s(weights=weights)
+        model.classifier[1] = nn.Linear(model.classifier[1].in_features, num_classes)
+
     elif model_name == 'mobilenet_v3_small':
         model = models.mobilenet_v3_small(weights=weights)
         model.classifier[3] = nn.Linear(model.classifier[3].in_features, num_classes)
 
+    elif model_name == 'mobilenet_v3_large':
+        model = models.mobilenet_v3_large(weights=weights)
+        model.classifier[3] = nn.Linear(model.classifier[3].in_features, num_classes)
+
+    elif model_name == 'convnext_tiny':
+        model = models.convnext_tiny(weights=weights)
+        model.classifier[2] = nn.Linear(model.classifier[2].in_features, num_classes)
+
+    elif model_name == 'convnext_small':
+        model = models.convnext_small(weights=weights)
+        model.classifier[2] = nn.Linear(model.classifier[2].in_features, num_classes)
+
+    elif model_name == 'densenet121':
+        model = models.densenet121(weights=weights)
+        model.classifier = nn.Linear(model.classifier.in_features, num_classes)
+
+    elif model_name == 'densenet169':
+        model = models.densenet169(weights=weights)
+        model.classifier = nn.Linear(model.classifier.in_features, num_classes)
+
+    elif model_name == 'regnet_y_400mf':
+        model = models.regnet_y_400mf(weights=weights)
+        model.fc = nn.Linear(model.fc.in_features, num_classes)
+
+    elif model_name == 'regnet_y_800mf':
+        model = models.regnet_y_800mf(weights=weights)
+        model.fc = nn.Linear(model.fc.in_features, num_classes)
+
+    # ==================== Vision Transformers ====================
+    elif model_name == 'vit_b_16':
+        model = models.vit_b_16(weights=weights)
+        model.heads.head = nn.Linear(model.heads.head.in_features, num_classes)
+
+    elif model_name == 'vit_b_32':
+        model = models.vit_b_32(weights=weights)
+        model.heads.head = nn.Linear(model.heads.head.in_features, num_classes)
+
+    elif model_name == 'vit_l_16':
+        model = models.vit_l_16(weights=weights)
+        model.heads.head = nn.Linear(model.heads.head.in_features, num_classes)
+
+    elif model_name == 'vit_l_32':
+        model = models.vit_l_32(weights=weights)
+        model.heads.head = nn.Linear(model.heads.head.in_features, num_classes)
+
+    # ==================== Swin Transformers ====================
+    elif model_name == 'swin_t':
+        model = models.swin_t(weights=weights)
+        model.head = nn.Linear(model.head.in_features, num_classes)
+
+    elif model_name == 'swin_s':
+        model = models.swin_s(weights=weights)
+        model.head = nn.Linear(model.head.in_features, num_classes)
+
+    elif model_name == 'swin_b':
+        model = models.swin_b(weights=weights)
+        model.head = nn.Linear(model.head.in_features, num_classes)
+
+    elif model_name == 'swin_v2_t':
+        model = models.swin_v2_t(weights=weights)
+        model.head = nn.Linear(model.head.in_features, num_classes)
+
+    elif model_name == 'swin_v2_s':
+        model = models.swin_v2_s(weights=weights)
+        model.head = nn.Linear(model.head.in_features, num_classes)
+
+    # ==================== MaxViT ====================
+    elif model_name == 'maxvit_t':
+        model = models.maxvit_t(weights=weights)
+        model.classifier[5] = nn.Linear(model.classifier[5].in_features, num_classes)
+
+    # ==================== timm models ====================
+    elif model_name.startswith('timm_'):
+        if not TIMM_AVAILABLE:
+            raise ImportError("timm is required for this model. Install with: pip install timm")
+
+        timm_model_name = model_name[5:]  # Remove 'timm_' prefix
+        model = timm.create_model(timm_model_name, pretrained=pretrained, num_classes=num_classes)
+
     else:
-        raise ValueError(f"Unknown model: {model_name}")
+        raise ValueError(f"Unknown model: {model_name}. Available models: "
+                        "resnet18, resnet50, resnet101, efficientnet_b0/b1/b2, "
+                        "efficientnet_v2_s, mobilenet_v3_small/large, convnext_tiny/small, "
+                        "densenet121/169, regnet_y_400mf/800mf, vit_b_16/32, vit_l_16/32, "
+                        "swin_t/s/b, swin_v2_t/s, maxvit_t, or timm_<model_name>")
 
     return model
+
+
+def get_available_models() -> dict:
+    """
+    Get dictionary of available models with their categories.
+
+    Returns:
+        Dictionary with model categories and names
+    """
+    models_dict = {
+        'cnn': [
+            'resnet18', 'resnet50', 'resnet101',
+            'efficientnet_b0', 'efficientnet_b1', 'efficientnet_b2', 'efficientnet_v2_s',
+            'mobilenet_v3_small', 'mobilenet_v3_large',
+            'convnext_tiny', 'convnext_small',
+            'densenet121', 'densenet169',
+            'regnet_y_400mf', 'regnet_y_800mf',
+        ],
+        'vit': [
+            'vit_b_16', 'vit_b_32', 'vit_l_16', 'vit_l_32',
+        ],
+        'swin': [
+            'swin_t', 'swin_s', 'swin_b',
+            'swin_v2_t', 'swin_v2_s',
+        ],
+        'hybrid': [
+            'maxvit_t',
+        ],
+        'custom': [
+            'custom',  # Our CatsDogsCNN
+        ],
+    }
+
+    if TIMM_AVAILABLE:
+        models_dict['timm'] = [
+            'timm_vit_tiny_patch16_224',
+            'timm_deit_tiny_patch16_224',
+            'timm_deit_small_patch16_224',
+            'timm_beit_base_patch16_224',
+            'timm_convnext_nano',
+            'timm_efficientformer_l1',
+        ]
+
+    return models_dict
 
 
 def freeze_backbone(model: nn.Module) -> None:
