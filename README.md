@@ -165,4 +165,54 @@ python main.py --epochs 20 --batch-size 128
 
 ---
 
+## Overfitting Prevention
+
+### Required Tests
+- Train/val accuracy gap < 10%
+- Early stopping on validation loss
+- Data augmentation effectiveness test
+- Dropout impact verification
+
+### Key Checks
+```python
+# Train/val gap monitoring during training
+for epoch in range(epochs):
+    train_loss, train_acc = train_one_epoch(model, train_loader)
+    val_loss, val_acc = evaluate(model, val_loader)
+
+    gap = train_acc - val_acc
+    assert gap < 0.10, f"Overfitting at epoch {epoch}: gap={gap:.3f}"
+
+# Early stopping
+early_stopping = EarlyStopping(patience=5, min_delta=0.001)
+if early_stopping(val_loss):
+    print(f"Early stopping at epoch {epoch}")
+    break
+
+# Data augmentation reduces overfitting
+augmented_acc = train_with_augmentation()
+no_aug_acc = train_without_augmentation()
+assert augmented_acc >= no_aug_acc - 0.02, "Augmentation should help"
+```
+
+### CNN-Specific Overfitting Signs
+- Train accuracy >> val accuracy
+- Validation loss increasing while train loss decreases
+- Model memorizes training images (poor generalization)
+- Data augmentation is CRITICAL for CNNs
+
+### Why Data Augmentation Matters
+```python
+# Without augmentation: 25,000 images
+# With augmentation: Virtually infinite variations
+transform = A.Compose([
+    A.RandomResizedCrop(224, 224),
+    A.HorizontalFlip(p=0.5),
+    A.RandomBrightnessContrast(p=0.2),
+    A.ShiftScaleRotate(p=0.3),
+])
+```
+
+---
+
 ## Status: NOT STARTED
