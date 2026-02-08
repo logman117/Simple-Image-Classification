@@ -17,7 +17,7 @@ CNN-based Cats vs Dogs classifier with PyTorch CUDA acceleration and data augmen
 - Early stopping optimization
 
 ### Hardware Optimization
-- **GPU**: RTX 5080 - CNN training with mixed precision (15x speedup)
+- **GPU**: RTX 5090 FE - CNN training with mixed precision (15x speedup)
 - **CPU**: Intel Core Ultra 9 285K - Data loading with 8 workers
 
 ---
@@ -38,13 +38,13 @@ Build a CNN image classifier from scratch:
 
 ## Hardware Optimization
 
-### GPU Optimization (RTX 5080)
+### GPU Optimization (RTX 5090 FE)
 
 ```python
 import torch
 from torch.cuda.amp import autocast, GradScaler
 
-# Optimal batch size for 16GB VRAM
+# Optimal batch size for 32GB VRAM
 BATCH_SIZE = 128  # Can go up to 256 for smaller models
 
 # Mixed Precision Training (2x speedup!)
@@ -97,7 +97,12 @@ transform = A.Compose([
 ## Project Structure
 
 ```
-05_image_classification/
+|-- .gitignore
+|-- LICENSE
+|-- README.md
+|-- requirements.txt
+|-- main.py
+|-- compare_models.py
 |-- tests/
 |   |-- test_data_loading.py
 |   |-- test_model_architecture.py
@@ -108,18 +113,11 @@ transform = A.Compose([
 |   |-- model.py
 |   |-- trainer.py
 |   +-- evaluation.py
-|-- data/
+|-- data/                  (gitignored)
 |   |-- train/
 |   +-- test/
-|-- models/
-|   +-- best_model.pth
-|-- results/
-|   |-- training_curves.png
-|   |-- confusion_matrix.png
-|   +-- sample_predictions.png
-|-- README.md
-|-- requirements.txt
-+-- main.py
+|-- models/                (gitignored)
++-- results/               (gitignored)
 ```
 
 ---
@@ -127,8 +125,6 @@ transform = A.Compose([
 ## Getting Started
 
 ```bash
-cd 05_image_classification
-
 # Download data from Kaggle
 kaggle competitions download -c dogs-vs-cats
 
@@ -212,6 +208,12 @@ transform = A.Compose([
     A.ShiftScaleRotate(p=0.3),
 ])
 ```
+
+---
+
+## Author
+
+Logan - AI/ML Engineer
 
 ---
 
